@@ -15,18 +15,6 @@ public final class DelicaModelLayers {
 	public static LayerDefinition createBody() {
 		MeshDefinition mesh = new MeshDefinition();
 		PartDefinition root = mesh.getRoot();
-		add(root, "wheel_front0_l", 0, 220, -19, -2, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front0_r", 484, 209, 13, -2, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front1_l", 332, 181, -19, -4, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front1_r", 296, 181, 13, -4, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front2_l", 80, 144, -19, -10, 16, 6, 6, 14, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front2_r", 40, 144, 13, -10, 16, 6, 6, 14, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front3_l", 260, 181, -19, -12, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front3_r", 224, 181, 13, -12, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front4_l", 456, 209, -19, -14, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "wheel_front4_r", 428, 209, 13, -14, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "hub_front_l", 352, 195, -20, -10, 20, 1, 6, 6, 0.0F, PartPose.ZERO);
-		add(root, "hub_front_r", 338, 195, 19, -10, 20, 1, 6, 6, 0.0F, PartPose.ZERO);
 		add(root, "arch_front_top_l", 234, 144, -19, -17, 14, 1, 2, 18, 0.0F, PartPose.ZERO);
 		add(root, "arch_front_top_r", 196, 144, 18, -17, 14, 1, 2, 18, 0.0F, PartPose.ZERO);
 		add(root, "arch_front_back_l", 320, 220, -19, -15, 14, 1, 6, 1, 0.0F, PartPose.ZERO);
@@ -35,18 +23,6 @@ public final class DelicaModelLayers {
 		add(root, "arch_front_fore_r", 308, 220, 18, -15, 31, 1, 6, 1, 0.0F, PartPose.ZERO);
 		add(root, "mud_flap_front_l", 282, 220, -18, -10, 13, 4, 6, 1, 0.0F, PartPose.ZERO);
 		add(root, "mud_flap_front_r", 272, 220, 14, -10, 13, 4, 6, 1, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear0_l", 400, 209, -19, -2, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear0_r", 372, 209, 13, -2, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear1_l", 188, 181, -19, -4, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear1_r", 152, 181, 13, -4, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear2_l", 0, 144, -19, -10, -29, 6, 6, 14, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear2_r", 436, 118, 13, -10, -29, 6, 6, 14, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear3_l", 116, 181, -19, -12, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear3_r", 80, 181, 13, -12, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear4_l", 344, 209, -19, -14, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "wheel_rear4_r", 316, 209, 13, -14, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
-		add(root, "hub_rear_l", 324, 195, -20, -10, -25, 1, 6, 6, 0.0F, PartPose.ZERO);
-		add(root, "hub_rear_r", 310, 195, 19, -10, -25, 1, 6, 6, 0.0F, PartPose.ZERO);
 		add(root, "arch_rear_top_l", 158, 144, -19, -17, -31, 1, 2, 18, 0.0F, PartPose.ZERO);
 		add(root, "arch_rear_top_r", 120, 144, 18, -17, -31, 1, 2, 18, 0.0F, PartPose.ZERO);
 		add(root, "arch_rear_back_l", 304, 220, -19, -15, -31, 1, 6, 1, 0.0F, PartPose.ZERO);
@@ -168,6 +144,36 @@ public final class DelicaModelLayers {
 		add(root, "window_front4_r", 368, 181, 16, -35, 4, 1, 2, 12, 0.0F, PartPose.ZERO);
 		add(root, "window_front5_l", 288, 195, -17, -37, 4, 1, 2, 10, 0.0F, PartPose.ZERO);
 		add(root, "window_front5_r", 266, 195, 16, -37, 4, 1, 2, 10, 0.0F, PartPose.ZERO);
+		return LayerDefinition.create(mesh, 512, 256);
+	}
+
+	public static LayerDefinition createWheels() {
+		MeshDefinition mesh = new MeshDefinition();
+		PartDefinition root = mesh.getRoot();
+		add(root, "wheel_front0_l", 0, 220, -19, -2, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front0_r", 484, 209, 13, -2, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front1_l", 332, 181, -19, -4, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front1_r", 296, 181, 13, -4, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front2_l", 80, 144, -19, -10, 16, 6, 6, 14, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front2_r", 40, 144, 13, -10, 16, 6, 6, 14, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front3_l", 260, 181, -19, -12, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front3_r", 224, 181, 13, -12, 17, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front4_l", 456, 209, -19, -14, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "wheel_front4_r", 428, 209, 13, -14, 19, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "hub_front_l", 352, 195, -20, -10, 20, 1, 6, 6, 0.0F, PartPose.ZERO);
+		add(root, "hub_front_r", 338, 195, 19, -10, 20, 1, 6, 6, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear0_l", 400, 209, -19, -2, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear0_r", 372, 209, 13, -2, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear1_l", 188, 181, -19, -4, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear1_r", 152, 181, 13, -4, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear2_l", 0, 144, -19, -10, -29, 6, 6, 14, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear2_r", 436, 118, 13, -10, -29, 6, 6, 14, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear3_l", 116, 181, -19, -12, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear3_r", 80, 181, 13, -12, -28, 6, 2, 12, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear4_l", 344, 209, -19, -14, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "wheel_rear4_r", 316, 209, 13, -14, -26, 6, 2, 8, 0.0F, PartPose.ZERO);
+		add(root, "hub_rear_l", 324, 195, -20, -10, -25, 1, 6, 6, 0.0F, PartPose.ZERO);
+		add(root, "hub_rear_r", 310, 195, 19, -10, -25, 1, 6, 6, 0.0F, PartPose.ZERO);
 		return LayerDefinition.create(mesh, 512, 256);
 	}
 

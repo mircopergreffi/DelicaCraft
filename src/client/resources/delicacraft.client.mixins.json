@@ -3,6 +3,7 @@
 	"package": "io.github.mircopergreffi.delicacraft.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"LivingEntityRendererMixin",
 		"ProjectileUtilMixin"
 	],
 	"injectors": {

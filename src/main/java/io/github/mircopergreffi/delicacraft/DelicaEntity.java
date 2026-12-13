@@ -81,6 +81,10 @@ public class DelicaEntity extends VehicleEntity {
 	private static final List<EntityDataAccessor<Integer>> DATA_SEATS = List.of(
 			defineSeat(), defineSeat(), defineSeat(), defineSeat(), defineSeat(), defineSeat());
 
+	/** Height of a seated rider's hips above the seat point; riders tip around their hips. */
+	private static final Vec3 HIPS = new Vec3(0.0, 0.1, 0.0);
+
+	private final DelicaAttitude attitude = new DelicaAttitude(this);
 	private Input input = Input.EMPTY;
 	private double speed;
 	private float yawVelocity;
@@ -219,6 +223,7 @@ public class DelicaEntity extends VehicleEntity {
 	protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
 		// The seat can briefly be unknown on a client, before the synced data arrives.
 		Vec3 seat = SEATS[Math.max(0, this.getSeatOf(passenger))];
+		seat = this.attitude.tilt(seat.add(HIPS)).subtract(HIPS);
 		return seat.yRot(-this.getYRot() * Mth.DEG_TO_RAD);
 	}
 
@@ -280,6 +285,11 @@ public class DelicaEntity extends VehicleEntity {
 		this.input = input;
 	}
 
+	/** Pitch and roll. */
+	public DelicaAttitude getAttitude() {
+		return this.attitude;
+	}
+
 	/** Current speed in blocks per tick, negative when reversing. Only known to the simulating side. */
 	public double getSpeed() {
 		return this.speed;
@@ -310,6 +320,7 @@ public class DelicaEntity extends VehicleEntity {
 
 		this.yawDelta = Float.isNaN(this.previousYaw) ? 0.0F : Mth.wrapDegrees(this.getYRot() - this.previousYaw);
 		this.previousYaw = this.getYRot();
+		this.attitude.tick(this.yawDelta);
 
 		if (!this.level().isClientSide()) {
 			this.submergedTicks = this.isEyeInFluid(FluidTags.WATER) ? this.submergedTicks + 1 : 0;

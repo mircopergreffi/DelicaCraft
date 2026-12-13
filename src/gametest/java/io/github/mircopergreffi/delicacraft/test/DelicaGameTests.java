@@ -134,6 +134,54 @@ public class DelicaGameTests {
 		helper.succeed();
 	}
 
+	@GameTest(structure = ARENA, maxTicks = 150)
+	public void pitchesUpWhileClimbingThenLevels(GameTestHelper helper) {
+		wall(helper, 14, 3, 30);
+		DelicaEntity delica = place(helper);
+		delica.setInput(FORWARD);
+		float[] steepest = {0.0F};
+		helper.onEachTick(() -> steepest[0] = Math.max(steepest[0], delica.getAttitude().chassisPitch(1.0F)));
+		helper.runAfterDelay(55, () -> delica.setInput(Input.EMPTY));
+		helper.runAfterDelay(110, () -> {
+			helper.assertTrue(steepest[0] > 20, "only pitched up " + steepest[0]);
+			float pitch = delica.getAttitude().bodyPitch(1.0F);
+			helper.assertTrue(Math.abs(pitch) < 2, "did not level out: " + pitch);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(structure = ARENA, maxTicks = 150)
+	public void noseDipsDrivingOffALedge(GameTestHelper helper) {
+		for (int z = 0; z < 12; z++) {
+			wall(helper, z, 3, 1);
+		}
+		DelicaEntity delica = place(helper, new Vec3(8.0, 4.0, 6.0));
+		delica.setInput(FORWARD);
+		float[] lowest = {0.0F};
+		helper.onEachTick(() -> lowest[0] = Math.min(lowest[0], delica.getAttitude().chassisPitch(1.0F)));
+		helper.runAfterDelay(45, () -> delica.setInput(Input.EMPTY));
+		helper.runAfterDelay(100, () -> {
+			helper.assertTrue(lowest[0] < -10, "nose only dipped to " + lowest[0]);
+			float pitch = delica.getAttitude().bodyPitch(1.0F);
+			helper.assertTrue(Math.abs(pitch) < 2, "did not level out: " + pitch);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(structure = ARENA, maxTicks = 100)
+	public void rollsOutOfTheCorner(GameTestHelper helper) {
+		DelicaEntity delica = place(helper, new Vec3(20.0, 1.0, 8.0));
+		delica.setInput(FORWARD);
+		helper.runAfterDelay(20, () -> delica.setInput(new Input(true, false, false, true, false, false, false)));
+		helper.runAfterDelay(35, () -> {
+			// Turning right leans the body to the left, i.e. negative roll.
+			float roll = delica.getAttitude().bodyRoll(1.0F);
+			helper.assertTrue(roll < -2, "roll was " + roll);
+			helper.assertTrue(Math.abs(delica.getAttitude().chassisRoll(1.0F)) < 0.5, "wheels left the ground");
+			helper.succeed();
+		});
+	}
+
 	/** Floor over the whole arena. */
 	private static DelicaEntity place(GameTestHelper helper) {
 		return place(helper, new Vec3(8.0, 1.0, 5.0));

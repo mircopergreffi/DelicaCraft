@@ -20,6 +20,8 @@ or run `/give @s delicacraft:delica`, then use it on the ground.
 * Six seats in three rows of two. The front right seat drives (right-hand drive).
 * You get the free seat closest to where you stand when boarding, and keep it until you get out.
 * Drive against a wall up to three blocks high and the Delica climbs it.
+* The vehicle pitches up and down on climbs and drops, rolls with uneven ground, and its body
+  leans in corners, squats, dives and bounces. This is visual: collision boxes stay level.
 * Punch it until it breaks to get the item back.
 
 ## Building

@@ -239,7 +239,7 @@ class Box:
         return x, py + y * fz + z * fy, pz - y * fy + z * fz
 
 
-body, glass = [], []
+body, glass, wheels = [], [], []  # wheels stay put while the body leans on them
 
 
 def box(name, x0, x1, y0, y1, z0, z1, paint, group=body):
@@ -264,8 +264,8 @@ def slope(name, x0, x1, top, front, thickness, paint, group=body, grow=0.03):
 # Wheels: stacked slices make a pixelated circle
 for axle, cz in (("front", 23), ("rear", -22)):
     for i, (y0, y1, half) in enumerate(((0, 2, 4), (2, 4, 6), (4, 10, 7), (10, 12, 6), (12, 14, 4))):
-        pair(f"wheel_{axle}{i}", 13, 19, y0, y1, cz - half, cz + half, tyre_paint)
-    pair(f"hub_{axle}", 19, 20, 4, 10, cz - 3, cz + 3, hub_paint)
+        pair(f"wheel_{axle}{i}", 13, 19, y0, y1, cz - half, cz + half, tyre_paint, wheels)
+    pair(f"hub_{axle}", 19, 20, 4, 10, cz - 3, cz + 3, hub_paint, wheels)
     pair(f"arch_{axle}_top", 18, 19, 15, 17, cz - 9, cz + 9, flat(TRIM))
     pair(f"arch_{axle}_back", 18, 19, 9, 15, cz - 9, cz - 8, flat(TRIM))
     pair(f"arch_{axle}_fore", 18, 19, 9, 15, cz + 8, cz + 9, flat(TRIM))
@@ -446,7 +446,7 @@ def item_icon():
 
 
 def main():
-    everything = body + glass
+    everything = body + glass + wheels
     names = [part.name for part in everything]
     assert len(names) == len(set(names)), "duplicate box name"
     problems = check_z_fighting(everything)
@@ -482,13 +482,15 @@ public final class DelicaModelLayers {{
 
 {java_layer("createGlass", glass, offsets, height)}
 
+{java_layer("createWheels", wheels, offsets, height)}
+
 	private static void add(PartDefinition root, String name, int u, int v, float x, float y, float z, float width, float height, float depth,
 			float grow, PartPose pose) {{
 		root.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x, y, z, width, height, depth, new CubeDeformation(grow)), pose);
 	}}
 }}
 """, encoding="utf-8", newline="\n")
-    print(f"{len(body)} body boxes, {len(glass)} glass boxes, atlas {ATLAS_W}x{height}")
+    print(f"{len(body)} body, {len(glass)} glass, {len(wheels)} wheel boxes, atlas {ATLAS_W}x{height}")
 
 
 if __name__ == "__main__":

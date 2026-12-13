@@ -15,10 +15,13 @@ public class DelicaCraftClient implements ClientModInitializer {
 	public static final ModelLayerLocation BODY_LAYER = new ModelLayerLocation(DelicaCraft.id("delica"), "body");
 	public static final ModelLayerLocation GLASS_LAYER = new ModelLayerLocation(DelicaCraft.id("delica"), "glass");
 
+	public static final ModelLayerLocation WHEEL_LAYER = new ModelLayerLocation(DelicaCraft.id("delica"), "wheels");
+
 	@Override
 	public void onInitializeClient() {
 		ModelLayerRegistry.registerModelLayer(BODY_LAYER, DelicaModelLayers::createBody);
 		ModelLayerRegistry.registerModelLayer(GLASS_LAYER, DelicaModelLayers::createGlass);
+		ModelLayerRegistry.registerModelLayer(WHEEL_LAYER, DelicaModelLayers::createWheels);
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, ModContent.DELICA, DelicaRenderer::new);
 
 		// Feed the driver's WASD and sprint keys to the vehicle being driven.
