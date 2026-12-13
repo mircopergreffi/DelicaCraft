@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "io.github.mircopergreffi.delicacraft.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ProjectileUtilMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

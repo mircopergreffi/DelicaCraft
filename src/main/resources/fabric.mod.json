@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "delicacraft",
+	"version": "${version}",
+	"name": "DelicaCraft",
+	"description": "Drive the legendary Mitsubishi Delica of the 90s: six seats and a knack for climbing walls.",
+	"authors": [
+		"mircopergreffi"
+	],
+	"contact": {
+		"sources": "https://github.com/mircopergreffi/DelicaCraft"
+	},
+	"license": "AGPL-3.0-only",
+	"icon": "assets/delicacraft/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.mircopergreffi.delicacraft.DelicaCraft"
+		],
+		"client": [
+			"io.github.mircopergreffi.delicacraft.client.DelicaCraftClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "delicacraft.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
