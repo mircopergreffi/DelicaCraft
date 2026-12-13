@@ -2,6 +2,11 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+base {
+	// Output is DelicaCraft-<version>.jar; CI passes the commit hash as the version.
+	archivesName = 'DelicaCraft'
+}
+
 repositories {
 	// Add repositories to retrieve artifacts from in here.
 	// You should only use this when depending on other mods because

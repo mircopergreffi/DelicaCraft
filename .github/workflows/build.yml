@@ -27,14 +27,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      # The version is the short hash of the commit. For a pull request that is the
+      # head of the branch, not the temporary merge commit that github.sha points to.
+      - name: Set the version
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: echo "VERSION=${COMMIT::7}" >> "$GITHUB_ENV"
+
       - name: Build
         run: |
           chmod +x ./gradlew
-          ./gradlew build
+          ./gradlew build -Pversion="$VERSION"
 
+      # Uploaded as it is, not zipped; the artifact takes the name of the file.
       - name: Upload the mod jar
         uses: actions/upload-artifact@v7
         with:
-          name: delicacraft
-          path: build/libs/*.jar
+          path: build/libs/DelicaCraft-${{ env.VERSION }}.jar
+          archive: false
           if-no-files-found: error
