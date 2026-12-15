@@ -19,6 +19,10 @@ public class DelicaRenderState extends EntityRenderState {
 	public final float[] spin = new float[4];
 	public final boolean[] chains = new boolean[4];
 	public float steering;
+	public boolean headlights;
+	public String plate = "";
+	/** ARGB tint of the bodywork, or 0 for the original white. */
+	public int paint;
 	/** Set when the local player is driving in first person, to draw their arms. */
 	public DriverArms driverArms;
 

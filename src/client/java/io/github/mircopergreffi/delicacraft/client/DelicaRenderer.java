@@ -17,12 +17,31 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 public class DelicaRenderer extends EntityRenderer<DelicaEntity, DelicaRenderState> {
 	private static final Identifier TEXTURE = DelicaCraft.id("textures/entity/delica.png");
+	/** The lamps and tail lights alone, drawn at full brightness while the headlights are on. */
+	/** The painted parts alone, in white, to be tinted with the colour of the dye. */
+	private static final Identifier PAINT = DelicaCraft.id("textures/entity/delica_paint.png");
+	/** What the dyes look like on bodywork: the colours of sheep's wool. */
+	private static final int[] DYES = {
+			0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52,
+			0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21};
+	private static final Identifier LIGHTS = DelicaCraft.id("textures/entity/delica_lights.png");
+
+	/** The plate in model pixels: the middle of its face, how far back it is, and the width to write in. */
+	private static final float PLATE_CENTRE_Y = 10.0F;
+	private static final float PLATE_Z = -40.05F;
+	private static final float PLATE_INNER_WIDTH = 17.0F;
+	/** Blocks per pixel of the game's font at most, which is as big as the lettering gets. */
+	private static final float PLATE_TEXT_SCALE = 0.034F;
 
 	private final DelicaModel body;
 	private final DelicaModel glass;
@@ -52,7 +71,20 @@ public class DelicaRenderer extends EntityRenderer<DelicaEntity, DelicaRenderSta
 		tip(poseStack, state.offset + state.heave, state.bodyPitch, state.bodyRoll);
 		collector.submitModel(this.body, state, poseStack, RenderTypes.entityCutout(TEXTURE),
 				state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-		collector.submitModel(this.glass, state, poseStack, RenderTypes.entityTranslucent(TEXTURE),
+		if (!state.plate.isEmpty()) {
+			submitPlate(state, poseStack, collector, this.getFont());
+		}
+		if (state.paint != 0) {
+			collector.submitModel(this.body, state, poseStack, RenderTypes.entityTranslucent(PAINT),
+					state.lightCoords, OverlayTexture.NO_OVERLAY, state.paint, null, state.outlineColor);
+		}
+		if (state.headlights) {
+			collector.submitModel(this.body, state, poseStack, RenderTypes.eyes(LIGHTS),
+					LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor);
+		}
+		// Not the usual translucent type: that one hides the passengers, who are drawn after the
+		// vehicle, behind the windows. This one blends without blocking what comes after it.
+		collector.submitModel(this.glass, state, poseStack, RenderTypes.entityTranslucentEmissive(TEXTURE),
 				state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		if (state.driverArms != null) {
 			// The pose stack is in model space here; step back to vehicle coordinates for the arms.
@@ -61,6 +93,21 @@ public class DelicaRenderer extends EntityRenderer<DelicaEntity, DelicaRenderSta
 		}
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
+	}
+
+	/** Writes on the number plate, which is a box at the back of the bumper (see generate_model.py). */
+	private static void submitPlate(DelicaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, Font font) {
+		FormattedCharSequence text = Component.literal(state.plate).getVisualOrderText();
+		int width = font.width(text);
+		// Down to a size that fits between the plate's edges, and no bigger than is good looking.
+		float scale = Math.min(PLATE_TEXT_SCALE, PLATE_INNER_WIDTH / 16.0F / Math.max(width, 1));
+
+		poseStack.pushPose();
+		poseStack.translate(0.0F, -PLATE_CENTRE_Y / 16.0F, PLATE_Z / 16.0F);
+		poseStack.scale(scale, scale, scale);
+		collector.submitText(poseStack, -width / 2.0F, -font.lineHeight / 2.0F + 0.5F, text, false,
+				Font.DisplayMode.NORMAL, state.lightCoords, 0xFF1C1C20, 0, 0);
+		poseStack.popPose();
 	}
 
 	private static void submitArm(DelicaRenderState state, PoseStack poseStack, SubmitNodeCollector collector, boolean left) {
@@ -137,6 +184,9 @@ public class DelicaRenderer extends EntityRenderer<DelicaEntity, DelicaRenderSta
 			state.chains[wheel] = entity.hasChain(wheel);
 		}
 		state.steering = attitude.steering(partialTicks);
+		state.headlights = entity.isHeadlightsOn();
+		state.plate = entity.getPlate();
+		state.paint = entity.getColor() == null ? 0 : 0xFF000000 | DYES[entity.getColor().getId()];
 
 		state.driverArms = null;
 		LocalPlayer player = Minecraft.getInstance().player;

@@ -103,6 +103,13 @@ public final class ModContent {
 			}
 		});
 
+		PayloadTypeRegistry.serverboundPlay().register(HeadlightsPayload.TYPE, HeadlightsPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(HeadlightsPayload.TYPE, (payload, context) -> {
+			if (context.player().getVehicle() instanceof DelicaEntity delica) {
+				delica.toggleHeadlights(context.player());
+			}
+		});
+
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(output -> {
 					output.accept(DELICA_ITEM);

@@ -32,5 +32,11 @@
 	"item.delicacraft.wheel": "Ruota",
 	"item.delicacraft.axle": "Assale",
 	"item.delicacraft.engine": "Motore",
-	"subtitles.delicacraft.engine": "Il motore della Delica romba"
+	"subtitles.delicacraft.engine": "Il motore della Delica romba",
+	"key.delicacraft.headlights": "Fari",
+	"gui.delicacraft.keys": "Comandi...",
+	"message.delicacraft.headlights_on": "Fari accesi",
+	"message.delicacraft.headlights_off": "Fari spenti",
+	"message.delicacraft.plate": "Targa: %s",
+	"message.delicacraft.plate_unnamed": "Dai prima un nome al cartellino con un’incudine"
 }

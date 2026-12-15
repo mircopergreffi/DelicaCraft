@@ -1,9 +1,12 @@
 # Builds the mod jar and runs the in-game tests on every push and pull request.
+# When a release is published, the jar is also attached to it.
 name: build
 
 on:
   push:
   pull_request:
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -11,6 +14,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # Writing is only needed to attach the jar to a release; pull requests from forks
+    # are given a read-only token whatever is asked for here.
+    permissions:
+      contents: write
     steps:
       - name: Check out the repository
         uses: actions/checkout@v6
@@ -27,22 +34,44 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      # The version is the short hash of the commit. For a pull request that is the
-      # head of the branch, not the temporary merge commit that github.sha points to.
+      # In the build the version is the short hash of the commit. For a pull request that is
+      # the head of the branch, not the temporary merge commit that github.sha points to.
+      # For a release it is the release tag. The mod's own version drops a leading "v", which
+      # a version number cannot have, but the file is named after the tag exactly.
       - name: Set the version
         env:
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: echo "VERSION=${COMMIT::7}" >> "$GITHUB_ENV"
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+            echo "FILE_VERSION=$TAG" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=${COMMIT::7}" >> "$GITHUB_ENV"
+            echo "FILE_VERSION=${COMMIT::7}" >> "$GITHUB_ENV"
+          fi
 
       - name: Build
         run: |
           chmod +x ./gradlew
           ./gradlew build -Pversion="$VERSION"
 
+      - name: Name the jar
+        run: |
+          mkdir dist
+          cp "build/libs/delicacraft-$VERSION.jar" "dist/delicacraft-$FILE_VERSION.jar"
+
       # Uploaded as it is, not zipped; the artifact takes the name of the file.
       - name: Upload the mod jar
         uses: actions/upload-artifact@v7
         with:
-          path: build/libs/DelicaCraft-${{ env.VERSION }}.jar
+          path: dist/delicacraft-${{ env.FILE_VERSION }}.jar
           archive: false
           if-no-files-found: error
+
+      - name: Attach the jar to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "dist/delicacraft-$FILE_VERSION.jar" --clobber --repo "$GITHUB_REPOSITORY"

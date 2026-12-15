@@ -6,6 +6,7 @@ import io.github.mircopergreffi.delicacraft.DelicaMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,6 +21,14 @@ public class DelicaScreen extends AbstractContainerScreen<DelicaMenu> {
 	}
 
 	@Override
+	protected void init() {
+		super.init();
+		this.addRenderableWidget(Button.builder(Component.translatable("gui.delicacraft.keys"),
+						button -> this.minecraft.gui.setScreen(new DelicaKeysScreen(this)))
+				.bounds(this.leftPos + this.imageWidth + 6, this.topPos, 90, 20).build());
+	}
+
+	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics) {
 		super.extractBackground(graphics);
 		graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, (this.width - this.imageWidth) / 2, (this.height - this.imageHeight) / 2,
@@ -29,7 +38,7 @@ public class DelicaScreen extends AbstractContainerScreen<DelicaMenu> {
 	@Override
 	protected void extractLabels(GuiGraphicsExtractor graphics) {
 		super.extractLabels(graphics);
-		graphics.text(this.font, Component.translatable("gui.delicacraft.nos", DelicaCraftClient.NOS_KEY.getTranslatedKeyMessage()),
+		graphics.text(this.font, Component.translatable("gui.delicacraft.nos", DelicaKeys.NOS.getTranslatedKeyMessage()),
 				30, DelicaMenu.NOS_Y + 4, 0xFF404040, false);
 
 		// The vehicle's condition, opposite the title.

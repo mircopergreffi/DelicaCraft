@@ -32,5 +32,11 @@
 	"item.delicacraft.wheel": "Wheel",
 	"item.delicacraft.axle": "Axle",
 	"item.delicacraft.engine": "Engine",
-	"subtitles.delicacraft.engine": "Delica engine rumbles"
+	"subtitles.delicacraft.engine": "Delica engine rumbles",
+	"key.delicacraft.headlights": "Headlights",
+	"gui.delicacraft.keys": "Controls...",
+	"message.delicacraft.headlights_on": "Headlights on",
+	"message.delicacraft.headlights_off": "Headlights off",
+	"message.delicacraft.plate": "Plate: %s",
+	"message.delicacraft.plate_unnamed": "Name the tag in an anvil first"
 }

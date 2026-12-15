@@ -41,3 +41,6 @@ replay_*.log
 
 # python
 __pycache__/
+
+# workflow output
+dist/

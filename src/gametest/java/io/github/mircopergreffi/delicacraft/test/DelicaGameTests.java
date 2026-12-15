@@ -16,6 +16,8 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.alchemy.Potion;
@@ -30,6 +32,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -322,6 +325,8 @@ public class DelicaGameTests {
 		delica.setChain(1, true);
 		delica.setChain(2, true);
 		delica.setWear(100);
+		delica.setColor(DyeColor.BLUE);
+		delica.setPlate("DELI 4WD");
 		delica.startBoost(1, 300);
 
 		// Enough punches to break it.
@@ -340,6 +345,8 @@ public class DelicaGameTests {
 		delica.setChain(1, true);
 		delica.setChain(2, true);
 		delica.setWear(100);
+		delica.setColor(DyeColor.BLUE);
+		delica.setPlate("DELI 4WD");
 
 		Player player = helper.makeMockPlayer(GameType.CREATIVE);
 		player.getAbilities().instabuild = true;
@@ -364,6 +371,10 @@ public class DelicaGameTests {
 		helper.assertTrue(!rebuilt.hasChain(0) && rebuilt.hasChain(1) && rebuilt.hasChain(2) && !rebuilt.hasChain(3),
 				"chains not kept on their wheels");
 		helper.assertTrue(rebuilt.getWear() == 100, "picking it up repaired it: " + rebuilt.getWear());
+		helper.assertTrue(rebuilt.getColor() == DyeColor.BLUE, "colour " + rebuilt.getColor());
+		helper.assertTrue(rebuilt.getPlate().equals("DELI 4WD"), "plate " + rebuilt.getPlate());
+		rebuilt.setColor(null);
+		rebuilt.setPlate("");
 		items.get(0).discard();
 		rebuilt.getCargo().clearContent();
 		rebuilt.getNosSlot().clearContent();
@@ -381,7 +392,7 @@ public class DelicaGameTests {
 	public void aBrokenVehicleRemembersItsDistance(GameTestHelper helper) {
 		DelicaEntity delica = place(helper);
 		ItemStack item = new ItemStack(ModContent.DELICA_ITEM);
-		item.set(ModContent.STORED_STATE, new StoredState(10, 190.0, 0, 0));
+		item.set(ModContent.STORED_STATE, new StoredState(10, 190.0, 0, 0, -1, ""));
 		delica.restoreFrom(item);
 
 		Player driver = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -1051,6 +1062,154 @@ public class DelicaGameTests {
 				});
 			});
 		});
+	}
+
+	@GameTest(structure = ARENA, maxTicks = 100)
+	public void headlightsLightTheRoadAndGoOutAgain(GameTestHelper helper) {
+		DelicaEntity delica = place(helper);
+		Player driver = helper.makeMockPlayer(GameType.SURVIVAL);
+		driver.setPos(delica.position().add(-2.0, 0.0, 0.7)); // at the driver's door
+		helper.assertTrue(driver.startRiding(delica), "could not board");
+		Player passenger = helper.makeMockPlayer(GameType.SURVIVAL);
+		passenger.setPos(delica.position());
+		passenger.startRiding(delica);
+		// A wall some way ahead: the lights must stay in front of it.
+		wall(helper, 14, 3, 1);
+
+		helper.runAfterDelay(3, () -> {
+			delica.toggleHeadlights(passenger);
+			helper.assertTrue(!delica.isHeadlightsOn(), "a passenger switched the lights");
+			delica.toggleHeadlights(driver);
+			helper.assertTrue(delica.isHeadlightsOn(), "lights not on");
+			helper.runAfterDelay(6, () -> {
+				int lit = 0;
+				for (int x = 0; x < 32; x++) {
+					for (int y = 1; y < 6; y++) {
+						for (int z = 0; z < 48; z++) {
+							if (helper.getBlockState(new BlockPos(x, y, z)).is(Blocks.LIGHT)) {
+								lit++;
+								helper.assertTrue(z < 14, "a light inside the wall at " + z);
+							}
+						}
+					}
+				}
+				helper.assertTrue(lit >= 2 && lit == delica.getHeadlights().count(), "lit " + lit);
+				helper.assertTrue(helper.getBlockState(new BlockPos(8, 1, 14)).is(Blocks.STONE), "the wall was replaced");
+
+				delica.toggleHeadlights(driver);
+				for (int x = 0; x < 32; x++) {
+					for (int y = 1; y < 6; y++) {
+						for (int z = 0; z < 48; z++) {
+							helper.assertTrue(!helper.getBlockState(new BlockPos(x, y, z)).is(Blocks.LIGHT), "a light was left at " + z);
+						}
+					}
+				}
+				helper.succeed();
+			});
+		});
+	}
+
+	@GameTest(structure = ARENA, maxTicks = 100)
+	public void headlightsAreRemovedWithTheVehicle(GameTestHelper helper) {
+		DelicaEntity delica = place(helper);
+		Player driver = helper.makeMockPlayer(GameType.SURVIVAL);
+		driver.setPos(delica.position().add(-2.0, 0.0, 0.7));
+		helper.assertTrue(driver.startRiding(delica), "could not board");
+		helper.runAfterDelay(3, () -> {
+			delica.toggleHeadlights(driver);
+			helper.runAfterDelay(6, () -> {
+				helper.assertTrue(delica.getHeadlights().count() > 0, "no lights");
+				driver.stopRiding();
+				delica.discard();
+				for (int x = 0; x < 32; x++) {
+					for (int z = 0; z < 48; z++) {
+						helper.assertTrue(!helper.getBlockState(new BlockPos(x, 2, z)).is(Blocks.LIGHT), "a light was left at " + z);
+					}
+				}
+				helper.succeed();
+			});
+		});
+	}
+
+	@GameTest(structure = ARENA)
+	public void dyesPaintTheBodywork(GameTestHelper helper) {
+		DelicaEntity delica = place(helper);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setPos(delica.position().add(-2.0, 0.0, 0.7));
+		helper.assertTrue(delica.getColor() == null, "not white to begin with");
+
+		ItemStack red = dye("red", 2);
+		player.setItemInHand(InteractionHand.MAIN_HAND, red);
+		helper.assertTrue(delica.interact(player, InteractionHand.MAIN_HAND, delica.position()).consumesAction(), "dye refused");
+		helper.assertTrue(delica.getColor() == DyeColor.RED && red.getCount() == 1, "colour " + delica.getColor() + ", dye left " + red.getCount());
+		helper.assertTrue(player.getVehicle() == null, "got in");
+
+		// The same colour again costs nothing.
+		delica.interact(player, InteractionHand.MAIN_HAND, delica.position());
+		helper.assertTrue(red.getCount() == 1, "used a dye on the colour it already had");
+
+		// Another colour paints over it; white goes back to the original.
+		ItemStack blue = dye("blue");
+		player.setItemInHand(InteractionHand.MAIN_HAND, blue);
+		delica.interact(player, InteractionHand.MAIN_HAND, delica.position());
+		helper.assertTrue(delica.getColor() == DyeColor.BLUE && blue.isEmpty(), "blue " + delica.getColor());
+		player.setItemInHand(InteractionHand.MAIN_HAND, dye("white"));
+		delica.interact(player, InteractionHand.MAIN_HAND, delica.position());
+		helper.assertTrue(delica.getColor() == null, "not white again");
+
+		// The colour survives being saved and loaded.
+		delica.setColor(DyeColor.GREEN);
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+		delica.saveWithoutId(out);
+		DelicaEntity loaded = helper.spawn(ModContent.DELICA, new Vec3(8.0, 1.0, 20.0));
+		loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), out.buildResult()));
+		helper.assertTrue(loaded.getColor() == DyeColor.GREEN, "loaded " + loaded.getColor());
+		loaded.discard();
+		helper.succeed();
+	}
+
+	private static ItemStack dye(String colour) {
+		return dye(colour, 1);
+	}
+
+	private static ItemStack dye(String colour, int count) {
+		return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+				net.minecraft.resources.Identifier.withDefaultNamespace(colour + "_dye")), count);
+	}
+
+	@GameTest(structure = ARENA)
+	public void aNameTagWritesTheNumberPlate(GameTestHelper helper) {
+		DelicaEntity delica = place(helper);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		player.setPos(delica.position().add(-2.0, 0.0, 0.7));
+		helper.assertTrue(delica.getPlate().isEmpty(), "not blank to begin with");
+
+		// A tag that has not been named does nothing, and does not board either.
+		ItemStack blank = new ItemStack(Items.NAME_TAG);
+		player.setItemInHand(InteractionHand.MAIN_HAND, blank);
+		delica.interact(player, InteractionHand.MAIN_HAND, delica.position());
+		helper.assertTrue(delica.getPlate().isEmpty() && blank.getCount() == 1 && player.getVehicle() == null, "blank tag did something");
+
+		ItemStack tag = new ItemStack(Items.NAME_TAG, 2);
+		tag.set(DataComponents.CUSTOM_NAME, Component.literal("  ab 123 "));
+		player.setItemInHand(InteractionHand.MAIN_HAND, tag);
+		helper.assertTrue(delica.interact(player, InteractionHand.MAIN_HAND, delica.position()).consumesAction(), "tag refused");
+		helper.assertTrue(delica.getPlate().equals("AB 123") && tag.getCount() == 1, "plate '" + delica.getPlate() + "', tags " + tag.getCount());
+		helper.assertTrue(player.getVehicle() == null, "got in");
+
+		// A long name is cut to what fits.
+		tag.set(DataComponents.CUSTOM_NAME, Component.literal("A very long name indeed"));
+		delica.interact(player, InteractionHand.MAIN_HAND, delica.position());
+		helper.assertTrue(delica.getPlate().length() == DelicaEntity.PLATE_LENGTH, "plate '" + delica.getPlate() + "'");
+
+		// Saved and loaded.
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+		delica.saveWithoutId(out);
+		DelicaEntity loaded = helper.spawn(ModContent.DELICA, new Vec3(8.0, 1.0, 20.0));
+		loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), out.buildResult()));
+		helper.assertTrue(loaded.getPlate().equals(delica.getPlate()), "loaded '" + loaded.getPlate() + "'");
+		loaded.discard();
+		helper.succeed();
 	}
 
 	/** Floor over the whole arena. */

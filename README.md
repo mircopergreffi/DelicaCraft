@@ -19,6 +19,7 @@ Craft the **Delica** (see below), take it from the creative inventory (Tools & U
 | Get out | Shift |
 | Open the luggage (27 slots) and the NOS slot, only while aboard | E |
 | Fire NOS (driver) | N |
+| Headlights (driver) | H |
 
 * Six seats in three rows of two. The front right seat drives (right-hand drive).
 * You get the free seat closest to where you stand when boarding, and keep it until you get out.
@@ -96,6 +97,33 @@ it cannot get going again: the wheels just spin. Chains on **all four** wheels g
 * Away from snow and ice, any fitted chain halves your speed, so take them off again.
 * Fit them by right-clicking each wheel with a chain.
 * Take one off by right-clicking the chained wheel, with an empty hand or with chains.
+
+## Paint
+
+Right-click the Delica with any dye to paint its bodywork; each use takes one dye. The trim,
+glass, lamps and interior keep their colours. Another dye paints over it, and white dye brings
+back the original white. The colour stays when the vehicle is broken and placed again.
+
+## Number plate
+
+The plate on the back bumper is blank. Name a name tag in an anvil, then right-click the
+Delica with it: the name is written on the plate, in capitals, up to ten characters. The tag is
+used up, and another tag replaces the text. The plate stays when the vehicle is broken and
+placed again.
+
+## Headlights
+
+The driver switches the headlights with **H**. The lamps and tail lights glow, and the road
+ahead is lit, which matters at night. The game has no moving lights, so the Delica keeps a few
+invisible light blocks in the empty air ahead of it (never in place of a real block, and short
+of any wall). They move with the vehicle and are removed when the lights go out, the vehicle
+breaks, or it is loaded again. They do not use fuel.
+
+## Key bindings
+
+The keys above can be changed. From the Delica's inventory (**E** while aboard) press
+*Controls...*, or type `/delicacraft keys`: click a key, then press the new one (Escape
+unbinds it). The same bindings are also in the game's Controls screen, under "DelicaCraft".
 
 ## Engine sound
 

@@ -1,8 +1,10 @@
 package io.github.mircopergreffi.delicacraft;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -44,6 +46,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -68,6 +71,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>Local coordinates used here: x points to the vehicle's left, z to its front.
  */
 public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScreen {
+	private final Headlights headlights = new Headlights();
 	public static final int SEAT_COUNT = 6;
 	public static final int DRIVER_SEAT = 0;
 	public static final int CARGO_SLOTS = 27;
@@ -171,6 +175,14 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 			SynchedEntityData.defineId(DelicaEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_SPRINT =
 			SynchedEntityData.defineId(DelicaEntity.class, EntityDataSerializers.BOOLEAN);
+	/** Id of the dye the bodywork is painted with, or -1 for the original white. */
+	private static final EntityDataAccessor<Integer> DATA_COLOR =
+			SynchedEntityData.defineId(DelicaEntity.class, EntityDataSerializers.INT);
+	/** What the number plate says; empty for a blank one. */
+	private static final EntityDataAccessor<String> DATA_PLATE =
+			SynchedEntityData.defineId(DelicaEntity.class, EntityDataSerializers.STRING);
+	private static final EntityDataAccessor<Boolean> DATA_HEADLIGHTS =
+			SynchedEntityData.defineId(DelicaEntity.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_NOS_TICKS =
 			SynchedEntityData.defineId(DelicaEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_NOS_LEVEL =
@@ -238,6 +250,9 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 		builder.define(DATA_CHAINS, 0);
 		builder.define(DATA_THROTTLE, 0);
 		builder.define(DATA_ENGINE, false);
+		builder.define(DATA_HEADLIGHTS, false);
+		builder.define(DATA_COLOR, -1);
+		builder.define(DATA_PLATE, "");
 		builder.define(DATA_SPRINT, false);
 		builder.define(DATA_NOS_TICKS, 0);
 		builder.define(DATA_NOS_LEVEL, 0);
@@ -334,6 +349,13 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 		ItemStack held = player.getItemInHand(hand);
 		if (held.is(Items.IRON_INGOT)) {
 			return this.repair(player, held);
+		}
+		if (held.is(Items.NAME_TAG)) {
+			return this.writePlate(player, held);
+		}
+		DyeColor dye = held.get(DataComponents.DYE);
+		if (dye != null) {
+			return this.paint(player, held, dye);
 		}
 		if (held.isEmpty() || held.is(ModContent.SNOW_CHAIN)) {
 			InteractionResult chain = this.useOnWheel(player, held);
@@ -522,6 +544,60 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 		return InteractionResult.SUCCESS;
 	}
 
+	public static final int PLATE_LENGTH = 10;
+
+	public String getPlate() {
+		return this.entityData.get(DATA_PLATE);
+	}
+
+	/** Cleans up what is to be written: capitals only, as on a plate, and not too long to read. */
+	public void setPlate(String text) {
+		String plate = text.strip().toUpperCase(Locale.ROOT);
+		this.entityData.set(DATA_PLATE, plate.length() > PLATE_LENGTH ? plate.substring(0, PLATE_LENGTH) : plate);
+	}
+
+	/** A name tag that has been named in an anvil gives the number plate its text. */
+	private InteractionResult writePlate(Player player, ItemStack tag) {
+		Component name = tag.get(DataComponents.CUSTOM_NAME);
+		if (name == null) {
+			if (!this.level().isClientSide()) {
+				player.sendOverlayMessage(Component.translatable("message.delicacraft.plate_unnamed"));
+			}
+			return InteractionResult.CONSUME;
+		}
+		if (!this.level().isClientSide()) {
+			this.setPlate(name.getString());
+			tag.consume(1, player);
+			this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ANVIL_USE,
+					this.getSoundSource(), 0.4F, 1.4F);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
+	/** The dye the bodywork is painted with, or null for the original white. */
+	public DyeColor getColor() {
+		return this.entityData.get(DATA_COLOR) < 0 ? null : DyeColor.byId(this.entityData.get(DATA_COLOR));
+	}
+
+	public void setColor(DyeColor color) {
+		this.entityData.set(DATA_COLOR, color == null || color == DyeColor.WHITE ? -1 : color.getId());
+	}
+
+	/** Paints the bodywork with a dye; white takes it back to how it was built. */
+	private InteractionResult paint(Player player, ItemStack dye, DyeColor color) {
+		DyeColor now = this.getColor();
+		if ((now == null ? DyeColor.WHITE : now) == color) {
+			return InteractionResult.CONSUME; // already that colour, and not a reason to get in
+		}
+		if (!this.level().isClientSide()) {
+			this.setColor(color);
+			dye.consume(1, player);
+			this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.DYE_USE,
+					this.getSoundSource(), 1.0F, 1.0F);
+		}
+		return InteractionResult.SUCCESS;
+	}
+
 	/** 100 when sound, 0 when wrecked. */
 	public int getConditionPercent() {
 		return Mth.ceil(100.0F * (MAX_WEAR - this.getWear()) / MAX_WEAR);
@@ -545,6 +621,28 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 	public void startBoost(int level, int ticks) {
 		this.entityData.set(DATA_NOS_LEVEL, level);
 		this.entityData.set(DATA_NOS_TICKS, ticks);
+	}
+
+	public boolean isHeadlightsOn() {
+		return this.entityData.get(DATA_HEADLIGHTS);
+	}
+
+	/** The driver switches the headlights. Server side. */
+	public void toggleHeadlights(Player player) {
+		if (player != this.getControllingPassenger()) {
+			return;
+		}
+		boolean on = !this.isHeadlightsOn();
+		this.entityData.set(DATA_HEADLIGHTS, on);
+		this.headlights.update(this, on);
+		this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.LEVER_CLICK,
+				this.getSoundSource(), 0.6F, on ? 0.8F : 0.6F);
+		player.sendOverlayMessage(Component.translatable(on ? "message.delicacraft.headlights_on" : "message.delicacraft.headlights_off"));
+	}
+
+	/** Lights that are lit in the world, for tests. */
+	public Headlights getHeadlights() {
+		return this.headlights;
 	}
 
 	/** The driver uses up the potion in the NOS slot. Server side. */
@@ -824,11 +922,19 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 		if (contents.stream().anyMatch(item -> !item.isEmpty())) {
 			stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents));
 		}
-		if (this.getFuel() > 0 || this.fuelDistance > 0.0 || this.getChainCount() > 0 || this.getWear() > 0) {
+		if (this.getFuel() > 0 || this.fuelDistance > 0.0 || this.getChainCount() > 0 || this.getWear() > 0 || this.getColor() != null
+				|| !this.getPlate().isEmpty()) {
 			stack.set(ModContent.STORED_STATE,
-					new StoredState(this.getFuel(), this.fuelDistance, this.entityData.get(DATA_CHAINS), this.getWear()));
+					new StoredState(this.getFuel(), this.fuelDistance, this.entityData.get(DATA_CHAINS), this.getWear(),
+							this.entityData.get(DATA_COLOR), this.getPlate()));
 			List<Component> lore = new ArrayList<>();
 			lore.add(Component.translatable("item.delicacraft.delica.fuel", this.getFuel() / 2.0));
+			if (!this.getPlate().isEmpty()) {
+				lore.add(Component.translatable("message.delicacraft.plate", this.getPlate()));
+			}
+			if (this.getColor() != null) {
+				lore.add(Component.translatable("color.minecraft." + this.getColor().getName()));
+			}
 			if (this.getChainCount() > 0) {
 				lore.add(Component.translatable("message.delicacraft.chains", this.getChainCount()));
 			}
@@ -856,6 +962,8 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 			this.fuelDistance = state.distance();
 			this.entityData.set(DATA_CHAINS, state.chains() & 15);
 			this.setWear(state.wear());
+			this.entityData.set(DATA_COLOR, state.color());
+			this.entityData.set(DATA_PLATE, state.plate());
 		}
 	}
 
@@ -882,6 +990,9 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 			if (!this.dropped && this.hasSomethingToKeep()) {
 				this.dropAsItem(level);
 			}
+		}
+		if (reason.shouldDestroy()) {
+			this.headlights.clear(this);
 		}
 		super.remove(reason);
 	}
@@ -966,6 +1077,9 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 				this.entityData.set(DATA_NOS_TICKS, this.getNosTicks() - 1);
 			}
 			this.shareControls();
+			if (this.tickCount % 2 == 0) {
+				this.headlights.update(this, this.isHeadlightsOn());
+			}
 			this.burnFuel();
 			this.submergedTicks = this.isEyeInFluid(FluidTags.WATER) ? this.submergedTicks + 1 : 0;
 			if (this.submergedTicks >= 60) {
@@ -1235,6 +1349,10 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 		output.putInt("NosTicks", this.getNosTicks());
 		output.putInt("NosLevel", this.getNosLevel());
 		output.putInt("Wear", this.getWear());
+		output.putBoolean("Headlights", this.isHeadlightsOn());
+		output.putInt("Color", this.entityData.get(DATA_COLOR));
+		output.putString("Plate", this.getPlate());
+		output.store("LightBlocks", Codec.LONG.listOf(), this.headlights.save());
 		output.putInt("Chains", this.entityData.get(DATA_CHAINS));
 		output.putDouble("FuelDistance", this.fuelDistance);
 		for (int seat = 0; seat < SEAT_COUNT; seat++) {
@@ -1253,6 +1371,10 @@ public class DelicaEntity extends VehicleEntity implements HasCustomInventoryScr
 		this.nos.setItem(0, input.read("Nos", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
 		this.startBoost(input.getIntOr("NosLevel", 0), input.getIntOr("NosTicks", 0));
 		this.setWear(input.getIntOr("Wear", 0));
+		this.entityData.set(DATA_HEADLIGHTS, input.getBooleanOr("Headlights", false));
+		this.entityData.set(DATA_COLOR, input.getIntOr("Color", -1));
+		this.setPlate(input.getStringOr("Plate", ""));
+		input.read("LightBlocks", Codec.LONG.listOf()).ifPresent(this.headlights::load);
 		this.entityData.set(DATA_CHAINS, input.getIntOr("Chains", 0) & 15);
 		this.fuelDistance = input.getDoubleOr("FuelDistance", 0.0);
 		for (int seat = 0; seat < SEAT_COUNT; seat++) {

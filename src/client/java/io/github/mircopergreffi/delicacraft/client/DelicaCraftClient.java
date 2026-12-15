@@ -3,12 +3,12 @@ package io.github.mircopergreffi.delicacraft.client;
 import io.github.mircopergreffi.delicacraft.DelicaCraft;
 import io.github.mircopergreffi.delicacraft.DelicaEntity;
 import io.github.mircopergreffi.delicacraft.ModContent;
-import com.mojang.blaze3d.platform.InputConstants;
 import io.github.mircopergreffi.delicacraft.FireNosPayload;
+import io.github.mircopergreffi.delicacraft.HeadlightsPayload;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.WritableRegistry;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -25,14 +25,19 @@ public class DelicaCraftClient implements ClientModInitializer {
 
 	public static final ModelLayerLocation WHEEL_LAYER = new ModelLayerLocation(DelicaCraft.id("delica"), "wheels");
 
-	public static final KeyMapping NOS_KEY = new KeyMapping(
-			"key.delicacraft.nos", InputConstants.KEY_N, KeyMapping.Category.register(DelicaCraft.id("delica")));
+	/** Set by the command, so that the keys screen opens once the chat has closed. */
+	private static boolean openKeys;
 
 	@Override
 	public void onInitializeClient() {
 		FuelGauge.register();
 		EngineSounds.register();
-		KeyMappingHelper.registerKeyMapping(NOS_KEY);
+		DelicaKeys.register();
+		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
+				ClientCommands.literal("delicacraft").then(ClientCommands.literal("keys").executes(context -> {
+					openKeys = true;
+					return 1;
+				}))));
 		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModContent.DELICA_MENU, DelicaScreen::new);
 		ModelLayerRegistry.registerModelLayer(BODY_LAYER, DelicaModelLayers::createBody);
 		ModelLayerRegistry.registerModelLayer(GLASS_LAYER, DelicaModelLayers::createGlass);
@@ -42,7 +47,16 @@ public class DelicaCraftClient implements ClientModInitializer {
 		// Feed the driver's WASD and sprint keys to the vehicle being driven.
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
-			while (NOS_KEY.consumeClick()) {
+			if (openKeys && minecraft.gui.screen() == null) {
+				openKeys = false;
+				minecraft.gui.setScreen(new DelicaKeysScreen(null));
+			}
+			while (DelicaKeys.HEADLIGHTS.consumeClick()) {
+				if (player != null && player.getControlledVehicle() instanceof DelicaEntity) {
+					ClientPlayNetworking.send(new HeadlightsPayload());
+				}
+			}
+			while (DelicaKeys.NOS.consumeClick()) {
 				if (player != null && player.getControlledVehicle() instanceof DelicaEntity) {
 					ClientPlayNetworking.send(new FireNosPayload());
 				}

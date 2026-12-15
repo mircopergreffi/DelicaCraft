@@ -173,9 +173,17 @@ def tail_light(x, y, z, face):
     return shade(RED, x, y, z)
 
 
+PLATE = (238, 238, 228)
+
+
+def number_plate(x, y, z, face):
+    """Blank: the game writes the name from a name tag across the middle of it."""
+    if face == "rear" and abs(x) < 9 and 8 <= y < 12:
+        return shade(PLATE, x, y, z, 2)
+    return shade(TRIM, x, y, z, 2)
+
+
 def rear_bumper(x, y, z, face):
-    if face == "rear" and 9 <= y < 11 and -6 <= x < 6:  # number plate
-        return shade(TRIM if int(y) == 9 and int(x) % 3 == 0 else BODY, x, y, z, 2)
     if face == "top":
         return shade(TRIM, x, y, z)
     return shade(CLADDING, x, y, z, 2)
@@ -381,6 +389,8 @@ pair("quarter_bar", 16, 18, 25, 33, 16, 17, pillar_paint)
 # Tail
 box("tailgate", -16, 16, 10, 25, -36, -34, tailgate_paint)
 box("bumper_rear", -19, 19, 8, 12, -39, -36, rear_bumper)
+# Keep in step with DelicaRenderer, which writes on it.
+box("number_plate", -10, 10, 7, 13, -40, -38, number_plate)
 pair("tail_light", 7, 18, 18, 24, -37, -36, tail_light)
 
 # Rear ladder
@@ -701,6 +711,36 @@ def engine_icon():
     return icon
 
 
+def paint_texture(texture):
+    """Only the white bodywork, which the game tints with the colour of a dye."""
+    mask = Image.new("RGBA", texture.size, (0, 0, 0, 0))
+    for x in range(texture.width):
+        for y in range(texture.height):
+            pixel = texture.getpixel((x, y))
+            if pixel[3] and any(all(abs(c - h) <= 3 for c, h in zip(pixel[:3], paint)) for paint in (BODY, CLADDING)):
+                mask.putpixel((x, y), pixel)
+    return mask
+
+
+def lights_texture(texture, parts, offsets):
+    """Just the lamp reflectors and the tail lights, to be drawn at full brightness when lit."""
+    mask = Image.new("RGBA", texture.size, (0, 0, 0, 0))
+    for part in parts:
+        if not part.name.startswith(("face_", "fog_lamp_", "tail_light_")):
+            continue
+        x0, x1, y0, y1, z0, z1 = part.bounds
+        dx, dy, dz = round(x1 - x0), round(y1 - y0), round(z1 - z0)
+        u, v = offsets[part.name]
+        for px in range(u, u + 2 * (dx + dz)):
+            for py in range(v, v + dy + dz):
+                r, g, b, a = texture.getpixel((px, py))
+                if a and all(abs(c - h) <= 8 for c, h in zip((r, g, b), HEADLIGHT)):
+                    mask.putpixel((px, py), (255, 250, 220, 255))
+                elif a and r > 150 and g < 60 and b < 60:
+                    mask.putpixel((px, py), (255, 36, 28, 255))
+    return mask
+
+
 def main():
     everything = body + glass + wheels + column + steering
     names = [part.name for part in everything]
@@ -716,6 +756,8 @@ def main():
     (ASSETS / "textures/entity").mkdir(parents=True, exist_ok=True)
     (ASSETS / "textures/item").mkdir(parents=True, exist_ok=True)
     texture.save(ASSETS / "textures/entity/delica.png")
+    lights_texture(texture, everything, offsets).save(ASSETS / "textures/entity/delica_lights.png")
+    paint_texture(texture).save(ASSETS / "textures/entity/delica_paint.png")
     item_icon().save(ASSETS / "textures/item/delica.png")
     for name, liquid in (("biofuel", (174, 218, 150)), ("crude_oil", (34, 28, 32)), ("gasoline", (118, 22, 44))):
         bucket_icon(liquid).save(ASSETS / f"textures/item/{name}_bucket.png")
