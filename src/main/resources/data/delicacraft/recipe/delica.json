@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"W": "delicacraft:wheel",
+		"A": "delicacraft:axle",
+		"E": "delicacraft:engine",
+		"I": "minecraft:iron_ingot"
+	},
+	"pattern": [
+		"WAW",
+		"IEI",
+		"WAW"
+	],
+	"result": {
+		"id": "delicacraft:delica"
+	}
+}

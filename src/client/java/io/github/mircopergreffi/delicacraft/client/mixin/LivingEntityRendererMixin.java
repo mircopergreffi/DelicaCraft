@@ -26,7 +26,8 @@ abstract class LivingEntityRendererMixin {
 		RiderTilt tilt = null;
 		if (entity.getVehicle() instanceof DelicaEntity delica) {
 			DelicaAttitude attitude = delica.getAttitude();
-			tilt = new RiderTilt(delica.getYRot(partialTicks), attitude.bodyPitch(partialTicks), attitude.bodyRoll(partialTicks));
+			tilt = new RiderTilt(delica.getYRot(partialTicks), attitude.bodyPitch(partialTicks), attitude.bodyRoll(partialTicks),
+					delica.getSeatOf(entity) == DelicaEntity.DRIVER_SEAT, attitude.steering(partialTicks));
 		}
 		state.setData(RiderTilt.KEY, tilt); // always, as render states are reused
 	}

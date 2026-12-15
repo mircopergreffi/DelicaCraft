@@ -3,11 +3,19 @@ package io.github.mircopergreffi.delicacraft.client;
 import io.github.mircopergreffi.delicacraft.DelicaCraft;
 import io.github.mircopergreffi.delicacraft.DelicaEntity;
 import io.github.mircopergreffi.delicacraft.ModContent;
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.mircopergreffi.delicacraft.FireNosPayload;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.WritableRegistry;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 
@@ -17,8 +25,15 @@ public class DelicaCraftClient implements ClientModInitializer {
 
 	public static final ModelLayerLocation WHEEL_LAYER = new ModelLayerLocation(DelicaCraft.id("delica"), "wheels");
 
+	public static final KeyMapping NOS_KEY = new KeyMapping(
+			"key.delicacraft.nos", InputConstants.KEY_N, KeyMapping.Category.register(DelicaCraft.id("delica")));
+
 	@Override
 	public void onInitializeClient() {
+		FuelGauge.register();
+		EngineSounds.register();
+		KeyMappingHelper.registerKeyMapping(NOS_KEY);
+		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN, ModContent.DELICA_MENU, DelicaScreen::new);
 		ModelLayerRegistry.registerModelLayer(BODY_LAYER, DelicaModelLayers::createBody);
 		ModelLayerRegistry.registerModelLayer(GLASS_LAYER, DelicaModelLayers::createGlass);
 		ModelLayerRegistry.registerModelLayer(WHEEL_LAYER, DelicaModelLayers::createWheels);
@@ -27,8 +42,17 @@ public class DelicaCraftClient implements ClientModInitializer {
 		// Feed the driver's WASD and sprint keys to the vehicle being driven.
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			LocalPlayer player = minecraft.player;
+			while (NOS_KEY.consumeClick()) {
+				if (player != null && player.getControlledVehicle() instanceof DelicaEntity) {
+					ClientPlayNetworking.send(new FireNosPayload());
+				}
+			}
 			if (player != null && player.getControlledVehicle() instanceof DelicaEntity delica) {
 				delica.setInput(player.input.keyPresses);
+				// Say why nothing happens when the throttle is pressed.
+				if (player.tickCount % 20 == 0 && delica.getThrottle() != 0 && delica.isStuck(Math.abs(delica.getSpeed()))) {
+					player.sendOverlayMessage(Component.translatable("message.delicacraft.stuck"));
+				}
 			}
 		});
 	}

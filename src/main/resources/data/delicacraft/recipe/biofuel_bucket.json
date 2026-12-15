@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:beetroot",
+		"minecraft:beetroot",
+		"minecraft:beetroot",
+		"minecraft:beetroot",
+		"minecraft:sugar_cane",
+		"minecraft:sugar_cane",
+		"minecraft:sugar_cane",
+		"minecraft:sugar_cane",
+		"minecraft:bucket"
+	],
+	"result": {
+		"id": "delicacraft:biofuel_bucket"
+	}
+}

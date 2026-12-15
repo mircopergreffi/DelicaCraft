@@ -1,0 +1,9 @@
+{
+	"type": "minecraft:blasting",
+	"cookingtime": 600,
+	"experience": 1.0,
+	"ingredient": "delicacraft:crude_oil_bucket",
+	"result": {
+		"id": "delicacraft:gasoline_bucket"
+	}
+}

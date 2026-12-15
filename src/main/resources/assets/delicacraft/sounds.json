@@ -1,0 +1,53 @@
+{
+  "engine.low": {
+    "sounds": [
+      {
+        "name": "delicacraft:engine/low",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.delicacraft.engine"
+  },
+  "engine.low_cabin": {
+    "sounds": [
+      {
+        "name": "delicacraft:engine/low_cabin",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "engine.mid": {
+    "sounds": [
+      {
+        "name": "delicacraft:engine/mid",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.delicacraft.engine"
+  },
+  "engine.mid_cabin": {
+    "sounds": [
+      {
+        "name": "delicacraft:engine/mid_cabin",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "engine.high": {
+    "sounds": [
+      {
+        "name": "delicacraft:engine/high",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.delicacraft.engine"
+  },
+  "engine.high_cabin": {
+    "sounds": [
+      {
+        "name": "delicacraft:engine/high_cabin",
+        "attenuation_distance": 48
+      }
+    ]
+  }
+}

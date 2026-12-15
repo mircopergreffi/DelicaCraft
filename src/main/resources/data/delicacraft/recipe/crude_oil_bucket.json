@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:dried_kelp_block",
+		"minecraft:dried_kelp_block",
+		"minecraft:dried_kelp_block",
+		"minecraft:dried_kelp_block",
+		[
+			"minecraft:coal",
+			"minecraft:charcoal"
+		],
+		[
+			"minecraft:coal",
+			"minecraft:charcoal"
+		],
+		[
+			"minecraft:coal",
+			"minecraft:charcoal"
+		],
+		[
+			"minecraft:coal",
+			"minecraft:charcoal"
+		],
+		"minecraft:bucket"
+	],
+	"result": {
+		"id": "delicacraft:crude_oil_bucket"
+	}
+}

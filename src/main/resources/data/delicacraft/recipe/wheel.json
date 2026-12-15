@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"R": "delicacraft:rubber",
+		"I": "minecraft:iron_ingot"
+	},
+	"pattern": [
+		" R ",
+		"RIR",
+		" R "
+	],
+	"result": {
+		"id": "delicacraft:wheel"
+	}
+}
