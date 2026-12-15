@@ -3,8 +3,8 @@ plugins {
 }
 
 base {
-	// Output is DelicaCraft-<version>.jar; CI passes the commit hash as the version.
-	archivesName = 'DelicaCraft'
+	// Output is delicacraft-<version>.jar; CI passes the commit hash as the version.
+	archivesName = 'delicacraft'
 }
 
 repositories {

@@ -51,10 +51,17 @@ jobs:
             echo "FILE_VERSION=${COMMIT::7}" >> "$GITHUB_ENV"
           fi
 
+      # gradle.properties is where the version lives, so that is what is changed; the jar
+      # name and the version in fabric.mod.json both come from it.
+      - name: Write the version to gradle.properties
+        run: |
+          sed -i "s/^version=.*/version=$VERSION/" gradle.properties
+          grep -qx "version=$VERSION" gradle.properties
+
       - name: Build
         run: |
           chmod +x ./gradlew
-          ./gradlew build -Pversion="$VERSION"
+          ./gradlew build
 
       - name: Name the jar
         run: |
